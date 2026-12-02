@@ -1,0 +1,397 @@
+================================================================
+  smile2yt  -  COMMAND REFERENCE
+  Smule recording  ->  YouTube / Dailymotion upload, automated
+================================================================
+
+Folder:
+    C:\path\to\smile2yt
+
+Always run commands from inside this folder:
+
+    cd C:\path\to\smile2yt
+
+
+================================================================
+  1. FIRST-TIME SETUP   (already done on this machine)
+================================================================
+
+  a) Install Node.js v20 or newer:      https://nodejs.org
+  b) Install dependencies:
+         npm install
+  c) Check that everything is wired up (safe to run any time):
+         npm run doctor
+  d) Log into Smule once (opens a Chrome window, closes itself):
+         npm run login
+  e) Put credentials.json in this folder (see README.md), then:
+         npm run auth
+  f) Optional - Dailymotion. Put dailymotion.json in this folder
+     (see README.md), then check the key:
+         npm run dm:auth
+
+  These steps are one-time only. Skip them on later runs.
+
+
+================================================================
+  2. EVERYDAY USE
+================================================================
+
+  Put Smule URLs in queue.txt, one per line.
+  You may add your own title after a pipe character:
+
+      https://www.smule.com/recording/.../123456789_9876543210
+      https://www.smule.com/recording/.../123456789_9876543210 | My Title
+
+  Lines starting with # are ignored.
+
+  Then run:
+
+      npm run run -- --file queue.txt
+
+  Add --yes to skip the "Upload now?" prompt:
+
+      npm run run -- --file queue.txt --yes
+
+
+================================================================
+  3. ONE RECORDING, WITHOUT A QUEUE FILE
+================================================================
+
+      npm run run -- --url "https://www.smule.com/recording/..."
+
+
+================================================================
+  4. UPLOADING TO DAILYMOTION
+================================================================
+
+  The queue and the pipeline are the same. Only the destination
+  changes:
+
+      npm run dm:run -- --file queue.txt --yes
+      npm run dm:run -- --url "https://www.smule.com/recording/..."
+      npm run dm:upload -- --from "C:\path\song.mp4" --title "My Title"
+
+  First-time check of the Dailymotion key:
+
+      npm run dm:auth
+
+  Notes
+
+    - Dailymotion has no "unlisted" setting. --privacy unlisted
+      is uploaded as private.
+    - A new video takes a few minutes to encode before the link
+      works for other people. The URL is correct right away.
+    - If uploads land on a channel you did not expect (an
+      auto-created "dm_..." profile), pin your own channel:
+
+          "profile_id": "<your channel id>"    in dailymotion.json
+
+      Find the id at:
+          https://api.dailymotion.com/user/<your-username>?fields=id
+    - --dm-category changes the category (default: music).
+    - YouTube and Dailymotion keep separate logs, so a recording
+      uploaded to one is still pending for the other.
+    - To send one recording to both without downloading twice:
+
+          npm run run  -- --file queue.txt --keep-files
+          npm run dm:run -- --file queue.txt
+
+      The second run reuses the cached download.
+
+
+================================================================
+  5. MOVING BETWEEN YOUTUBE AND DAILYMOTION
+================================================================
+
+  Both directions take a public link instead of a Smule recording.
+  They need yt-dlp:
+
+      python -m pip install --user yt-dlp
+
+  YouTube -> Dailymotion
+
+      npm run yt:run -- --url "https://www.youtube.com/watch?v=..."
+      npm run yt:run -- --file yt-queue.txt --yes
+
+  Dailymotion -> YouTube
+
+      npm run dm:yt -- --url "https://www.dailymotion.com/video/x1a2b3c"
+      npm run dm:yt -- --file dm-queue.txt --yes
+
+  Whole channel or playlist (the list is expanded with yt-dlp):
+
+      npm run dm:yt  -- --channel "https://www.dailymotion.com/yourname"
+      npm run yt:run -- --playlist "https://www.youtube.com/playlist?list=..."
+
+  Notes
+
+    - Queue lines are "url | optional title", same as the Smule queue.
+    - Titles, descriptions and tags come from the source video.
+      --title and --tags override them.
+    - --playlist and --channel are the same option. --limit applies
+      after expansion, and the 6/day YouTube quota still trims a
+      Dailymotion -> YouTube batch.
+    - A bare YouTube channel expands to its public Videos, Streams
+      and Shorts tabs. Unlisted/private videos must be passed with
+      --url.
+    - --skip-existing skips videos whose title is already on the
+      destination (case, spacing and punctuation are ignored).
+      --force turns the check off.
+    - Each direction has its own ledger, so a re-run only retries
+      what failed:
+
+          data\dailymotion-yt-log.json   YouTube -> Dailymotion
+          data\youtube-dm-log.json       Dailymotion -> YouTube
+
+    - --dry-run downloads and builds the MP4 but uploads nothing.
+    - Working files are deleted after a successful upload, unless
+      --keep-files is given.
+    - On YouTube downloads yt-dlp may print warnings about a
+      "JavaScript runtime" or an "n challenge". They are harmless
+      if the download still finishes.
+
+
+================================================================
+  6. ALL OPTIONS
+================================================================
+
+  --url <url>            Source URL: Smule, YouTube or Dailymotion.
+                         May be repeated.
+  --file <path>          Text file of URLs, one per line.
+                         Optional "| title" after each URL.
+  --from <path>          Skip Smule; upload a local audio/video file.
+  --title <text>         Exact YouTube title. Overrides auto-detection.
+  --suffix <text>        Appended to the detected song name.
+                         Default: "Versi Kelautan Dalam"
+  --description <text>   Video description.
+  --description-file <path>   Read the description from a file.
+  --tags <a,b,c>         Comma-separated tags.
+  --privacy <status>     public | unlisted | private   (default: public)
+  --category <id>        YouTube category id (default: 10 = Music)
+  --dm-category <name>   Dailymotion category (default: music)
+  --yes                  Do not ask for confirmation.
+  --force                Re-download and re-upload even if already done.
+  --keep-files           Keep downloaded media after upload.
+                         (default: working files are deleted)
+  --allow-short          Upload even if the video is under 45 seconds.
+  --wait <minutes>       Keep retrying while Smule re-processes an archived
+                         recording (default: 10, 0 = fail immediately).
+  --dry-run              Build the MP4 but upload nothing.
+  --playlist <url>       Queue a whole playlist or channel (repeatable).
+  --channel <url>        Same as --playlist.
+  --skip-existing        Skip videos already on the destination, by title.
+                         Matching ignores case, spacing and punctuation.
+                         --force disables the check.
+  --limit <n>            Process at most n jobs (channel/playlist videos
+                         included).
+  --ignore-quota         Upload even if today's YouTube quota is used up.
+  --headless             Run the browser invisibly.
+                         WARNING: does not work for Smule downloads -
+                         Cloudflare blocks it. Uploads are already headless.
+  -h, --help             Show the built-in help.
+
+
+================================================================
+  7. EXAMPLES
+================================================================
+
+  Normal batch run, no prompts:
+
+      npm run run -- --file queue.txt --yes
+
+  One song with an exact title:
+
+      npm run run -- --url "https://www.smule.com/recording/..." ^
+        --title "Yang Terindah Hanyalah Sementara Versi Kelautan Dalam"
+
+  Upload privately first, to check it:
+
+      npm run run -- --file queue.txt --privacy unlisted
+
+  Test without uploading anything:
+
+      npm run run -- --file queue.txt --dry-run
+
+  Re-do something already uploaded:
+
+      npm run run -- --file queue.txt --force
+
+  Upload a file you already have:
+
+      npm run run -- --from "C:\Music\song.mp4" --title "My Title"
+
+  Diagnose a recording that came out wrong:
+
+      node scripts/diagnose.js "https://www.smule.com/recording/..."
+      node scripts/inspect-hls.js "https://www.smule.com/recording/..."
+
+  Mirror a whole channel (the YouTube quota still applies):
+
+      npm run dm:yt -- --channel "https://www.dailymotion.com/yourname" --yes
+
+  Mirror only what is missing, three at a time:
+
+      npm run dm:yt -- --channel "https://www.dailymotion.com/yourname" ^
+        --skip-existing --limit 3 --yes
+
+
+================================================================
+  8. WHAT HAPPENS ON EACH RUN
+================================================================
+
+  1. Reads queue.txt
+  2. Skips anything already in that platform's log
+  3. Opens a Chrome window and downloads the recording
+     (lyric videos = single file, video performances = HLS stream)
+  4. Verifies the length with ffmpeg; refuses anything under 45 seconds
+  5. Builds an upload-ready MP4 (no re-encoding).
+     For audio-only recordings, the cover art becomes a still frame with a
+     blurred copy of itself filling the background.
+  6. Uploads it with the requested title and privacy
+  7. Deletes the working files
+  8. Records the result in the platform's log
+
+  Re-running the same queue is safe: finished items are skipped.
+
+
+================================================================
+  9. FILES AND FOLDERS
+================================================================
+
+  queue.txt                 your list of recordings to upload
+  credentials.json          Google OAuth client   (KEEP PRIVATE)
+  dailymotion.json          Dailymotion API key   (KEEP PRIVATE)
+  data\token.json           YouTube refresh token (KEEP PRIVATE)
+  data\browser-profile\     saved Smule login     (KEEP PRIVATE)
+  data\upload-log.json      what has gone to YouTube already
+  data\dailymotion-log.json what has gone to Dailymotion already
+  data\dailymotion-yt-log.json  YouTube -> Dailymotion history
+  data\youtube-dm-log.json      Dailymotion -> YouTube history
+  data\media\               temporary downloads (auto-deleted)
+  data\output\              temporary MP4s      (auto-deleted)
+
+
+================================================================
+  10. TROUBLESHOOTING
+================================================================
+
+  "Nothing pending: queue.txt has no uncommented URLs"
+      Normal. Every line in queue.txt starts with #, so nothing is queued.
+      Add a new URL without a leading # to upload something.
+
+  "Refusing to upload: the video is only 12s long"
+      The download was truncated. Re-run with --force.
+      If the clip really is that short, add --allow-short.
+
+  "Could not capture the full recording" (page loads, player is 00:00)
+      Smule stores old performances in an archive and re-encodes them on
+      demand, sometimes without showing its "Almost Ready" banner. The
+      recording is not dead - it plays once the transcode finishes.
+      The tool retries by itself for --wait minutes (default 10). If it
+      still fails, wait a while and re-run the same command; the retry is
+      free because finished uploads are skipped by the ledger.
+
+  Download hangs, or a Cloudflare / "Just a moment" page appears
+      Smule login expired:      npm run login
+
+  "Not authorized yet" / auth errors
+      YouTube token expired:    npm run auth
+
+  "invalid_grant" (often one week after it last worked)
+      The refresh token expired because the Google consent screen is still
+      in Testing mode. Publish the app in Google Cloud, then:  npm run auth
+
+  "YouTube quota used up: 6/6 uploads already today"
+      The six daily uploads are spent. Wait for midnight Pacific, or pass
+      --ignore-quota (the upload will then fail with "Quota exceeded").
+      The tool pre-counts both YouTube ledgers and trims the batch, so a
+      long queue no longer fails halfway.
+
+  Something is missing after copying the folder to another PC
+      Run:                      npm run doctor
+      It checks Node, ffmpeg, yt-dlp, the browser, the Smule profile, the
+      YouTube client and login, the Dailymotion key and channel, and disk.
+
+  Dailymotion 401 / 403 / "Missing required permissions"
+      The key is wrong, or it lacks the video.manage permission.
+      Re-check it with:         npm run dm:auth
+      If the secret was lost, create a new key in Dailymotion Studio
+      (the secret is shown only once).
+
+  "The Dailymotion API key is valid, but it has no permission to upload"
+      A PUBLIC API key can only read. Uploading needs a PRIVATE API key.
+      Studio > Settings > Account > API keys > Create API key
+      > Private API key. Save it in dailymotion.json, then npm run dm:auth
+
+  "Missing dailymotion.json in the project root"
+      Put dailymotion.json in this folder (see README.md), or set
+      DAILYMOTION_CLIENT_ID and DAILYMOTION_CLIENT_SECRET.
+
+  "Quota exceeded"
+      The free API allows about 6 uploads per day per Google project.
+      Wait until midnight Pacific, or request more quota in Google Cloud.
+
+  A Chrome window flashes open on every run
+      Normal. Cloudflare requires a visible browser for downloads.
+
+  "The request cannot be completed because you have exceeded your quota"
+      Same as above - daily limit.
+
+  Upload succeeded but the video is silent / wrong
+      Re-run with --force --keep-files, then inspect the MP4 in data\output.
+
+
+================================================================
+  11. LIMITS
+================================================================
+
+  - About 6 uploads per day (YouTube API free quota: 1600 units each).
+  - Dailymotion has its own, much larger allowance:
+
+        Standard creator:  15 videos / 10 hours per 24 h,
+                           max 2 hours or 4 GB per video
+        Premium creator:   96 videos per 24 h, max 64 GB per video
+
+    It does not share the YouTube quota, so both can run the same day.
+  - Covers of commercial songs usually get a Content ID claim.
+    The video stays public; ad revenue goes to the rights holders.
+  - Downloads need a visible browser window for roughly 15-30 seconds.
+
+
+================================================================
+  12. PASSING THIS TO A FRIEND
+================================================================
+
+  Yes, the program is portable - but do NOT send the folder as-is.
+  These files contain YOUR accounts and must be deleted or excluded:
+
+      credentials.json          your Google Cloud project
+      dailymotion.json          your Dailymotion API key
+      data\token.json           your YouTube access
+      data\browser-profile\     your logged-in Smule session
+      data\upload-log.json      your YouTube upload history
+      data\dailymotion-log.json your Dailymotion upload history
+      data\dailymotion-yt-log.json  your YouTube -> Dailymotion history
+      data\youtube-dm-log.json      your Dailymotion -> YouTube history
+      data\media\               your downloads
+      data\output\              your video files
+
+  Your friend must:
+
+      1. Install Node.js v20+
+      2. Run:  npm install
+      3. Install yt-dlp:  python -m pip install --user yt-dlp
+         (only needed for YouTube <-> Dailymotion)
+      4. Create their OWN Google Cloud project, enable YouTube Data API v3,
+         make their OWN OAuth "Desktop app" client, save as credentials.json
+      5. Run:  npm run auth     (signs into THEIR Google account)
+      6. Run:  npm run login    (signs into THEIR Smule account)
+      7. Edit queue.txt with their own links
+
+  For Dailymotion, they also need their own private API key saved as
+  dailymotion.json, then:  npm run dm:auth
+
+  Their uploads then go to their channel, on their quota.
+  Do not share your credentials.json, token.json or dailymotion.json -
+  that would give them access to your channels.
+
+================================================================

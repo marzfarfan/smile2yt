@@ -1,0 +1,28 @@
+{
+  "name": "smile2yt",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cross-post recordings between Smule, YouTube and Dailymotion",
+  "scripts": {
+    "login": "node src/cli.js login",
+    "auth": "node src/cli.js auth",
+    "run": "node src/cli.js run",
+    "download": "node src/cli.js download",
+    "upload": "node src/cli.js upload",
+    "dm:auth": "node src/cli.js dm-auth",
+    "dm:run": "node src/cli.js dm-run",
+    "dm:upload": "node src/cli.js dm-upload",
+    "yt:run": "node src/cli.js yt-run",
+    "dm:yt": "node src/cli.js dm-yt-run",
+    "doctor": "node src/cli.js doctor"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.3.0",
+    "googleapis": "^189.0.0",
+    "playwright-core": "^1.64.1"
+  }
+}

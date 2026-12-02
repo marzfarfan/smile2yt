@@ -1,0 +1,9 @@
+# One Smule recording URL per line.
+# Optional explicit title after a pipe character.
+#
+# Examples (copy one below and remove the leading #):
+#
+# https://www.smule.com/recording/some-slug/123456789_9876543210
+# https://www.smule.com/recording/some-slug/123456789_9876543210 | Custom Title
+#
+# Lines starting with # are ignored, so you can park links without running them.

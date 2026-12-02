@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Private credentials and runtime data
+data/
+credentials.json
+dailymotion.json
+token.json
+
+# Personal queues and scratch files
+queue-*.txt
+queue.local.txt
+.tmp-*
+
+# OS / editor noise
+Thumbs.db
+.DS_Store
