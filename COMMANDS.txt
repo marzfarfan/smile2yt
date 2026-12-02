@@ -258,9 +258,12 @@ Always run commands from inside this folder:
 ================================================================
 
   queue.txt                 your list of recordings to upload
+  credentials.example.json  shape of the Google OAuth client (placeholders)
+  dailymotion.example.json  copy to dailymotion.json and fill in
   credentials.json          Google OAuth client   (KEEP PRIVATE)
   dailymotion.json          Dailymotion API key   (KEEP PRIVATE)
-  data\token.json           YouTube refresh token (KEEP PRIVATE)
+  data\token.json           YouTube refresh token (KEEP PRIVATE, generated
+                            by "npm run auth" - never edit it by hand)
   data\browser-profile\     saved Smule login     (KEEP PRIVATE)
   data\upload-log.json      what has gone to YouTube already
   data\dailymotion-log.json what has gone to Dailymotion already
@@ -389,6 +392,11 @@ Always run commands from inside this folder:
 
   For Dailymotion, they also need their own private API key saved as
   dailymotion.json, then:  npm run dm:auth
+
+  The example files show the shape:
+      credentials.example.json   (real file is downloaded from Google)
+      dailymotion.example.json   (copy it to dailymotion.json)
+  data\token.json is created by "npm run auth"; no sample is needed.
 
   Their uploads then go to their channel, on their quota.
   Do not share your credentials.json, token.json or dailymotion.json -

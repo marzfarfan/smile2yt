@@ -21,6 +21,15 @@ Smule URL  ──►  Playwright (logged-in browser)  ──►  audio + cover a
 
 ## One-time setup
 
+Three small files connect the tool to your accounts. Two are copied from the
+examples in this repo; one is generated:
+
+| File | Where it comes from |
+| --- | --- |
+| `credentials.json` | Downloaded from Google Cloud (OAuth **Desktop app** client) — see step 3. `credentials.example.json` shows the expected shape. |
+| `dailymotion.json` | Copy `dailymotion.example.json` and fill in your key — see step 4. |
+| `data/token.json` | **Generated** by `npm run auth`. Never create or edit this by hand. |
+
 ### 1. Install deps
 
 Already done. If you ever need to redo it:
@@ -62,6 +71,8 @@ This is a separate Chrome profile from your normal one, so it starts logged out.
 4. **APIs & Services → Credentials → Create credentials → OAuth client ID →
    Desktop app** → **Download JSON**.
 5. Save that file as **`credentials.json`** in this project folder.
+   `credentials.example.json` in the repo shows the shape — but the real file
+   must come from Google; the placeholders will not work.
 
 Then authorize once:
 
@@ -93,7 +104,8 @@ Only needed if you want the `dm:*` commands.
 > as public — create a **private** one instead.
 
 4. Copy the key and secret — the secret is shown only once.
-5. Save them as **`dailymotion.json`** in this project folder:
+5. Copy **`dailymotion.example.json`** to **`dailymotion.json`** in this
+   project folder and fill in your values:
 
 ```json
 { "client_id": "YOUR_KEY", "client_secret": "YOUR_SECRET" }
