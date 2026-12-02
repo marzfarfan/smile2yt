@@ -1,9 +1,22 @@
 # smile2yt
 
-Automates: **Smule recording → video file → YouTube or Dailymotion (public)**,
-plus **YouTube → Dailymotion** and **Dailymotion → YouTube**.
+**Smule → YouTube / Dailymotion, and YouTube ⇄ Dailymotion — fully automated.**
 
-Built for your case: title = song name + `Versi Kelautan Dalam`.
+[![Node](https://img.shields.io/badge/node-20%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![YouTube Data API v3](https://img.shields.io/badge/YouTube-Data%20API%20v3-red?logo=youtube)](https://developers.google.com/youtube/v3)
+[![Dailymotion API v2](https://img.shields.io/badge/Dailymotion-API%20v2-0066FF)](https://developers.dailymotion.com/)
+[![yt-dlp](https://img.shields.io/badge/downloader-yt--dlp-black)](https://github.com/yt-dlp/yt-dlp)
+
+smile2yt is a Node.js CLI for people who record covers on Smule and publish them
+to YouTube or Dailymotion. It downloads the recording through the Smule player,
+muxes it into a 1280×720 MP4 with ffmpeg, uploads it publicly through the YouTube
+Data API or Dailymotion API v2, records the result in a per-direction ledger, and
+deletes the working files. It also moves an existing library between YouTube and
+Dailymotion — one video, a playlist, or a whole channel.
+
+Built for the common case: title = song name + `Versi Kelautan Dalam`
+(overridable with `--suffix` or `--title`).
 
 ```
 Smule URL  ──►  Playwright (logged-in browser)  ──►  audio + cover art
@@ -16,6 +29,48 @@ Smule URL  ──►  Playwright (logged-in browser)  ──►  audio + cover a
                               YouTube Data API v3          Dailymotion API v2
                                   public video                 public video
 ```
+
+## What it does
+
+Four independent pipelines share the same download → mux → upload core. Each
+has its own command and its own ledger, so you can use just one, or all four.
+
+| # | Pipeline | Source | Destination | Command |
+| --- | --- | --- | --- | --- |
+| A | Smule → YouTube | Smule recording | YouTube | `npm run run` |
+| B | Smule → Dailymotion | Smule recording | Dailymotion | `npm run dm:run` |
+| C | YouTube → Dailymotion | YouTube video | Dailymotion | `npm run yt:run` |
+| D | Dailymotion → YouTube | Dailymotion video | YouTube | `npm run dm:yt` |
+
+Uploads are **public** by default and fully unattended (`--yes`). Titles,
+descriptions and tags come from the source video; `--title`, `--description`
+and `--tags` override them.
+
+## Features
+
+- **Batch queues** — one URL per line in a text file, plus `--limit N`.
+- **Quota-aware** — counts today's uploads across both YouTube pipelines and
+  trims the batch to the free-tier limit (about 6/day) instead of failing halfway.
+- **Idempotent** — a separate ledger per direction, so a re-run only retries
+  what failed.
+- **Channel & playlist mirroring** — `--channel` / `--playlist` expands a whole
+  channel or playlist with yt-dlp; `--limit` keeps it gradual.
+- **Duplicate guard** — `--skip-existing` skips titles already on the destination.
+- **Cross-platform metadata** — description and tags are copied from the source.
+- **Self-cleaning** — working media is deleted after a successful upload
+  (`--keep-files` keeps it).
+- **Health check** — `npm run doctor` verifies Node, ffmpeg, yt-dlp, the browser,
+  YouTube login, Dailymotion key and disk space.
+
+## Requirements
+
+- **Node.js 20+**
+- **Google Chrome or Microsoft Edge** — only for Smule downloads (Cloudflare)
+- **yt-dlp** — only for the YouTube ⇄ Dailymotion pipelines
+- A Google Cloud OAuth client (for YouTube) and/or a private Dailymotion API key
+
+The full click-by-click setup for all four pipelines is in
+[PIPELINES.md](PIPELINES.md).
 
 ---
 
